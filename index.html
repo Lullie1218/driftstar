@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftstar 流星旅人｜角色創建</title>
+<style>
+  :root{
+    --bg:#070b1a; --panel:rgba(14,20,44,.82); --panel2:rgba(22,30,62,.9);
+    --gold:#d8b46a; --gold2:#f3dca0; --gold-dim:rgba(216,180,106,.35);
+    --text:#e9e4d6; --muted:#9aa3bf; --accent:#8fb7ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;}
+  body{background:
+      radial-gradient(ellipse at 20% 0%,rgba(80,90,180,.35),transparent 55%),
+      radial-gradient(ellipse at 90% 100%,rgba(140,80,160,.25),transparent 50%),var(--bg);}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+  header{text-align:center;margin-bottom:18px}
+  .logo{font-family:"Cinzel","Noto Serif TC",serif;letter-spacing:.35em;font-size:clamp(22px,4vw,38px);
+    color:var(--gold2);text-shadow:0 0 18px rgba(243,220,160,.45)}
+  .sub{color:var(--muted);letter-spacing:.3em;font-size:13px;margin-top:4px}
+  .frame{border:1px solid var(--gold-dim);background:var(--panel);border-radius:6px;position:relative;
+    box-shadow:0 0 0 1px rgba(0,0,0,.6) inset,0 10px 40px rgba(0,0,0,.45)}
+  .frame::before,.frame::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gold)}
+  .frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
+  .frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
+  .grid{display:grid;grid-template-columns:300px 1fr 340px;gap:16px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .pad{padding:16px}
+  h2{margin:0 0 12px;font-size:14px;letter-spacing:.25em;color:var(--gold);font-weight:600;
+    border-bottom:1px solid var(--gold-dim);padding-bottom:8px}
+  .race{display:flex;gap:10px;align-items:center;padding:10px;margin-bottom:8px;border:1px solid transparent;
+    border-radius:4px;cursor:pointer;background:rgba(255,255,255,.03);transition:.2s}
+  .race:hover{border-color:var(--gold-dim)}
+  .race.on{border-color:var(--gold);background:rgba(216,180,106,.12);box-shadow:0 0 12px rgba(216,180,106,.2)}
+  .glyph{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;font-size:20px;
+    border:1px solid var(--gold-dim);background:radial-gradient(circle,rgba(255,255,255,.08),transparent)}
+  .race b{display:block;font-size:15px}
+  .race small{color:var(--muted);font-size:12px;line-height:1.4}
+  .branch{display:flex;gap:6px;margin:-2px 0 10px 52px}
+  .chip{padding:6px 12px;border:1px solid var(--gold-dim);border-radius:3px;background:transparent;color:var(--text);
+    cursor:pointer;font-size:13px;font-family:inherit}
+  .chip.on{border-color:var(--gold);background:rgba(216,180,106,.18);color:var(--gold2)}
+  .chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  .stage{min-height:520px;display:flex;flex-direction:column}
+  .preview{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:4px;min-height:420px;
+    background:radial-gradient(ellipse at 50% 85%,rgba(216,180,106,.18),transparent 60%)}
+  .preview img{display:block;max-height:520px;max-width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 1px var(--gold-dim),0 0 24px rgba(0,0,0,.6)}
+  .pedestal{position:absolute;bottom:18px;width:60%;height:28px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(243,220,160,.45),transparent 70%)}
+  .rotate{animation:float 4s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .tag{position:absolute;top:12px;left:12px;font-size:12px;color:var(--muted);letter-spacing:.15em}
+  .nameplate{text-align:center;padding:12px;border-top:1px solid var(--gold-dim)}
+  .nameplate .id{font-size:22px;color:var(--gold2);letter-spacing:.08em;min-height:30px}
+  .nameplate .meta{color:var(--muted);font-size:13px;margin-top:4px}
+  .nameplate .look{color:var(--text);font-size:13px;margin-top:6px;line-height:1.6;opacity:.85}
+  .row{margin-bottom:14px}
+  .row label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.1em}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;padding:0}
+  .sw.on{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold) }
+  select,input[type=text],textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--gold-dim);
+    border-radius:3px;padding:8px 10px;font-size:14px;font-family:inherit}
+  .idrow{display:flex;gap:6px}
+  .idrow input{flex:1}
+  .btn{padding:10px 16px;border:1px solid var(--gold);background:linear-gradient(#3a3018,#1d180c);color:var(--gold2);
+    border-radius:3px;cursor:pointer;font-family:inherit;font-size:14px;letter-spacing:.1em}
+  .btn:hover{filter:brightness(1.2)}
+  .btn.big{width:100%;padding:12px;font-size:15px}
+  .dice{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+  .die{width:54px;text-align:center;border:1px solid var(--gold-dim);border-radius:4px;padding:6px 0;background:var(--panel2)}
+  .die b{display:block;font-size:20px;color:var(--gold2)}
+  .die span{font-size:11px;color:var(--muted)}
+  .die.roll b{animation:spin .5s linear}
+  @keyframes spin{from{transform:rotateX(0)}to{transform:rotateX(720deg)}}
+  .note{font-size:12px;color:var(--muted);line-height:1.6}
+  .card{margin-top:16px}
+  textarea{min-height:330px;font-family:"Noto Sans Mono","Consolas",monospace;font-size:13px;line-height:1.6;resize:vertical}
+  .cardbar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .ok{color:#9be3a8;font-size:13px;opacity:0;transition:.3s}
+  .ok.show{opacity:1}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">DRIFTSTAR</div>
+    <div class="sub">流 星 旅 人 ・ 角 色 創 建</div>
+  </header>
+
+  <div class="grid">
+    <!-- 種族 -->
+    <section class="frame pad">
+      <h2>一・選擇種族</h2>
+      <div id="races"></div>
+      <p class="note">Driftstar 的所有角色皆為成年外觀。</p>
+    </section>
+
+    <!-- 預覽 -->
+    <section class="frame stage">
+      <div class="preview">
+        <div class="tag" id="tag">PREVIEW</div>
+        <div class="pedestal"></div>
+        <div class="rotate" id="model"></div>
+      </div>
+      <div class="nameplate">
+        <div class="id" id="plateId">未命名的旅人</div>
+        <div class="meta" id="plateMeta"></div>
+        <div class="look" id="plateLook"></div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section class="frame pad">
+      <h2>二・職業與外觀</h2>
+      <div class="row"><label>角色性別</label><div class="chips" id="gender"></div></div>
+      <div class="row"><label>職業</label><div class="chips" id="jobs"></div><div class="note" id="jobNote"></div></div>
+      <div class="row"><label>髮型</label><select id="hair"></select></div>
+      <div class="row"><label>髮色</label><div class="chips" id="hairColor"></div></div>
+      <div class="row"><label>眼色</label><div class="chips" id="eyeColor"></div></div>
+      <div class="row"><label>體型</label><select id="build"></select></div>
+      <div class="row"><label id="raceFeatLabel">種族特徵</label><select id="raceFeat"></select></div>
+      <div class="row"><label>辨識特徵</label><select id="feat"></select></div>
+      <div class="row"><label>初始時裝</label><select id="outfit"></select></div>
+      <div class="row"><label>角色 ID</label>
+        <div class="idrow"><input type="text" id="idInput" maxlength="12" placeholder="輸入你的 ID"><button class="btn" id="idRoll" title="隨機 ID">🎲</button></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 擲骰 -->
+  <section class="frame pad card">
+    <h2>三・交給星星決定</h2>
+    <div class="dice">
+      <div class="die" id="d1"><b>–</b><span>種族 1D6</span></div>
+      <div class="die" id="d2"><b>–</b><span>職業 1D6</span></div>
+      <div class="die" id="d3"><b>–</b><span>色系 1D20</span></div>
+    </div>
+    <p class="note" style="text-align:center">擲出種族、職業與色系，其餘外觀隨機搭配；擲完仍可以自由修改。種族擲到 6 時保留你目前的選擇。</p>
+    <button class="btn big" id="rollAll">✦ 擲 骰 ✦</button>
+  </section>
+
+  <!-- 角色卡 -->
+  <section class="frame pad card">
+    <h2>四・角色卡</h2>
+    <p class="note">「遊戲角色」已依上面的選擇填好；「玩家本人」請自己填寫。複製後貼進你的用戶備註，再回去找歡天喜地瓜球吧。</p>
+    <textarea id="cardText" spellcheck="false"></textarea>
+    <div class="cardbar"><button class="btn" id="copy">複製角色卡</button><span class="ok" id="ok">已複製！</span></div>
+  </section>
+
+
+  <!-- NovelAI -->
+  <section class="frame pad card">
+    <h2>五・NovelAI 提示詞（選用）</h2>
+    <p class="note">把目前的角色轉成 NovelAI V5 的提示詞。正面提示詞貼進 Prompt，負面提示詞貼進 Undesired Content；生不出想要的樣子時，可以自己增減幾個詞。</p>
+    <button class="btn big" id="genPrompt">✦ 生成 NovelAI 提示詞 ✦</button>
+    <div id="promptBox" style="display:none;margin-top:14px">
+      <div class="row"><label>正面提示詞</label><textarea id="posText" spellcheck="false" style="min-height:150px"></textarea>
+        <div class="cardbar"><button class="btn" data-copy="posText">複製正面提示詞</button><span class="ok" id="ok_posText">已複製！</span></div></div>
+      <div class="row"><label>負面提示詞</label><textarea id="negText" spellcheck="false" style="min-height:90px"></textarea>
+        <div class="cardbar"><button class="btn" data-copy="negText">複製負面提示詞</button><span class="ok" id="ok_negText">已複製！</span></div></div>
+    </div>
+  </section>
+
+  <footer>《Driftstar 流星旅人》為虛構遊戲，白鯨數位為虛構公司。</footer>
+</div>
+
+<script>
+/* ===== 種族預覽圖：把 NovelAI 生好的圖上傳後，網址貼在引號裡（f = 女性角色，m = 男性角色）。
+   預覽只跟著種族和性別換圖，髮型、顏色、時裝寫在下方摘要與角色卡。===== */
+const IMAGES = {
+  human: { f: "images/human-f.jpg", m: "images/human-m.jpg" },
+  sky:   { f: "images/sky-f.jpg",   m: "images/sky-m.jpg" },
+  giant: { f: "images/giant-f.jpg", m: "images/giant-m.jpg" },
+  dwarf: { f: "images/dwarf-f.jpg", m: "images/dwarf-m.jpg" },
+  demon: { f: "images/demon-f.jpg", m: "images/demon-m.jpg" }
+};
+
+const RACES = [
+  {key:"human", name:"人族", glyph:"☀", desc:"適應力最強，可擔任所有職業。", tint:"#d9a066"},
+  {key:"sky",   name:"天族（羽族）", glyph:"✧", desc:"耳朵是一對羽翼，天使般的種族。可擔任所有職業。", tint:"#f2e6c9"},
+  {key:"earth", name:"地族", glyph:"⛰", desc:"大地的子民，分為巨人與矮人兩支。", tint:"#a7896a",
+    branches:[{key:"giant",name:"巨人",desc:"高大沉穩，天生的坦。"},{key:"dwarf",name:"矮人",desc:"矮壯的工匠，生活職業有加成。"}]},
+  {key:"demon", name:"魔族", glyph:"☾", desc:"灰膚、有角與尾巴，生活在陰影裡，成熟而陰鬱。", tint:"#8c86a8"}
+];
+const RACE_NAME = {human:"人族",sky:"天族（羽族）",giant:"地族・巨人",dwarf:"地族・矮人",demon:"魔族"};
+const HEALER_OK = ["human","sky"];
+const JOBS = ["坦","補","劍士","刺客","遊俠","法師"];
+const HAIRS = ["長直髮","長捲髮","波浪中長髮","俐落短髮","蓬鬆碎髮","狼尾","高馬尾","低馬尾","半紮髮","側編辮","編髮盤髮","寸頭"];
+const PALETTES = [
+  {name:"黑髮系", colors:[["漆黑","#151517"],["墨藍黑","#1b2333"]]},
+  {name:"銀白系", colors:[["銀白","#dfe3ea"],["霧灰","#9aa0aa"]]},
+  {name:"金色系", colors:[["奶油金","#f1dca6"],["蜂蜜金","#d6a24a"]]},
+  {name:"紅棕系", colors:[["赤銅","#a6502e"],["栗棕","#6b4230"]]},
+  {name:"特殊色", colors:[["櫻粉","#f2a7c3"],["冰藍","#9fd3f0"],["薄荷綠","#9fe0c2"],["薰衣草紫","#b9a3e6"]]}
+];
+const EYES = [["琥珀","#d99a2b"],["深棕","#5a3a22"],["灰藍","#7b93ad"],["翡翠綠","#2f9e6e"],["紫羅蘭","#8a5cc7"],["金","#e8c14a"],["緋紅","#c23a4a"],["冰藍","#8fd0f2"]];
+const BUILDS = {default:["纖細","勻稱","結實","高挑"], giant:["巨大魁梧","巨大厚實"], dwarf:["矮壯結實","矮壯圓潤"]};
+const RACE_FEATS = {
+  human:{label:"種族特徵",opts:["無"]},
+  sky:{label:"耳羽",opts:["純白耳羽","白色耳羽、粉色羽尖","灰藍耳羽","金色耳羽","黑色耳羽"]},
+  giant:{label:"巨人紋路",opts:["手臂上的大地符文","肩背的岩紋","額上的古老印記"]},
+  dwarf:{label:"矮人特徵",opts:["濃密編辮鬍子","短鬍渣","滿臉雀斑","大鼻子、紅潤臉頰"]},
+  demon:{label:"角與尾",opts:["彎曲的羊角、細長尾巴","筆直的黑角、尖端尾巴","一邊斷角、蓬鬆尾巴","向後的長角、鱗片尾巴"]}
+};
+const FEATS = ["無","淚痣","雀斑","眉間細疤","臉頰舊疤","虎牙","酒窩","細長眼尾","異色瞳","耳骨耳環"];
+const OUTFITS = {
+  "坦":["重型板甲","鋼鐵與皮革的守護者裝","鑲金邊的騎士甲"],
+  "補":["白金聖袍","星紋祭司長袍","輕便的巡禮者斗篷"],
+  "劍士":["輕甲與披風","旅行劍士的皮外套","繡紋決鬥服"],
+  "刺客":["黑色貼身皮甲","兜帽夜行裝","短斗篷與護臂"],
+  "遊俠":["綠褐獵裝","羽飾獵人斗篷","輕皮甲與箭袋"],
+  "法師":["星紋長袍","深藍學院法袍","繡金符文披肩"]
+};
+const IDS = ["亂刀斬亂麻花捲","大快人心太軟","雞飛蛋打發鮮奶油","守株待兔子蘋果","百發百中卷","一言為定食",
+  "如魚得水煎包","開門見山藥","雪中送炭烤","錦上添花生","東山再起司","胸有成竹筍","臥虎藏龍蝦",
+  "人山人海苔","走馬看花椒","落花流水梨","風花雪月餅","刀山火海鮮","九牛二虎之巧克力"];
+
+const S = {race:"human", gender:"f", job:"坦", hair:HAIRS[0], hairColor:PALETTES[0].colors[0], eye:EYES[0],
+  build:"勻稱", raceFeat:"無", feat:"無", outfit:OUTFITS["坦"][0], id:""};
+
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const d = n => 1+Math.floor(Math.random()*n);
+
+function buildRaces(){
+  const box=$("races"); box.innerHTML="";
+  RACES.forEach(r=>{
+    const el=document.createElement("div");
+    const isOn = r.branches ? r.branches.some(b=>b.key===S.race) : r.key===S.race;
+    el.className="race"+(isOn?" on":"");
+    el.innerHTML=`<div class="glyph" style="color:${r.tint}">${r.glyph}</div><div><b>${r.name}</b><small>${r.desc}</small></div>`;
+    el.onclick=()=>{ setRace(r.branches ? (r.branches.some(b=>b.key===S.race)?S.race:"giant") : r.key); };
+    box.appendChild(el);
+    if(r.branches){
+      const br=document.createElement("div"); br.className="branch";
+      r.branches.forEach(b=>{
+        const c=document.createElement("button"); c.className="chip"+(S.race===b.key?" on":"");
+        c.textContent=b.name; c.title=b.desc; c.onclick=e=>{e.stopPropagation();setRace(b.key)};
+        br.appendChild(c);
+      });
+      box.appendChild(br);
+    }
+  });
+}
+function setRace(k){
+  S.race=k;
+  if(!HEALER_OK.includes(k) && S.job==="補"){ S.job="法師"; S.outfit=OUTFITS["法師"][0]; }
+  const feats=RACE_FEATS[k].opts; if(!feats.includes(S.raceFeat)) S.raceFeat=feats[0];
+  const builds=BUILDS[k]||BUILDS.default; if(!builds.includes(S.build)) S.build=builds[0];
+  render();
+}
+function chips(boxId, items, cur, onPick, disabledFn){
+  const box=$(boxId); box.innerHTML="";
+  items.forEach(it=>{
+    const b=document.createElement("button"); b.className="chip"+(it===cur?" on":"");
+    b.textContent=it; if(disabledFn&&disabledFn(it)) b.disabled=true;
+    b.onclick=()=>onPick(it); box.appendChild(b);
+  });
+}
+function swatches(boxId, list, cur, onPick){
+  const box=$(boxId); box.innerHTML="";
+  list.forEach(([n,c])=>{
+    const b=document.createElement("button"); b.className="sw"+(n===cur[0]?" on":"");
+    b.style.background=c; b.title=n; b.onclick=()=>onPick([n,c]); box.appendChild(b);
+  });
+}
+function fillSelect(id, list, cur, onPick){
+  const s=$(id); s.innerHTML=list.map(o=>`<option${o===cur?" selected":""}>${o}</option>`).join("");
+  s.onchange=()=>onPick(s.value);
+}
+
+function silhouette(){
+  const hc=S.hairColor[1], ec=S.eye[1];
+  const tall = S.race==="giant" ? 1.12 : S.race==="dwarf" ? .82 : 1;
+  const wide = S.race==="giant" ? 1.25 : S.race==="dwarf" ? 1.3 : 1;
+  const skin = S.race==="demon" ? "#8b8f99" : "#e8cdb5";
+  let extra="";
+  if(S.race==="sky") extra+=`<path d="M70 92 q-34 -10 -40 -34 q22 6 42 22z M130 92 q34 -10 40 -34 q-22 6 -42 22z" fill="#f6efe2" stroke="#d8b46a" stroke-width="1"/>`;
+  if(S.race==="demon") extra+=`<path d="M78 62 q-14 -26 -4 -40 q4 18 14 30z M122 62 q14 -26 4 -40 q-4 18 -14 30z" fill="#2a2633"/><path d="M118 300 q60 20 46 70 q-4 -36 -52 -52z" fill="#3a3547"/>`;
+  if(S.race==="dwarf" && S.gender==="m") extra+=`<path d="M82 112 q18 40 36 0 q-4 26 -18 30 q-14 -4 -18 -30z" fill="${hc}"/>`;
+  const longHair = /長|波浪|馬尾|編|半紮|辮/.test(S.hair);
+  const hairPath = longHair
+    ? `<path d="M64 84 q0 -46 36 -46 q36 0 36 46 l6 90 q-14 8 -22 -4 l-2 -60 h-36 l-2 60 q-8 12 -22 4z" fill="${hc}"/>`
+    : `<path d="M64 88 q-2 -50 36 -50 q38 0 36 50 q-8 -16 -18 -18 q-10 8 -36 6 q-10 -4 -18 12z" fill="${hc}"/>`;
+  return `<svg viewBox="0 0 200 420" width="${220*wide}" height="${440*tall}" preserveAspectRatio="xMidYMax meet">
+    <defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3561"/><stop offset="1" stop-color="#151a33"/></linearGradient></defs>
+    ${extra}
+    <path d="M52 170 q48 -40 96 0 l14 140 q-62 22 -124 0z" fill="url(#cl)" stroke="#d8b46a" stroke-width="1.2"/>
+    <rect x="62" y="300" width="28" height="100" rx="8" fill="#1b2140"/><rect x="110" y="300" width="28" height="100" rx="8" fill="#1b2140"/>
+    <rect x="88" y="130" width="24" height="26" fill="${skin}"/>
+    <ellipse cx="100" cy="96" rx="34" ry="40" fill="${skin}"/>
+    ${hairPath}
+    <circle cx="87" cy="100" r="4" fill="${ec}"/><circle cx="113" cy="100" r="4" fill="${ec}"/>
+  </svg>`;
+}
+function renderModel(){
+  const url = (IMAGES[S.race]||{})[S.gender];
+  const r = RACES.find(x=>x.key===S.race || (x.branches&&x.branches.some(b=>b.key===S.race)));
+  $("model").innerHTML = url ? `<img src="${url}" alt="${RACE_NAME[S.race]}預覽">`
+    : `<div style="width:200px;height:200px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;
+        box-shadow:0 0 40px rgba(216,180,106,.25) inset,0 0 30px rgba(216,180,106,.15);font-size:84px;color:${r.tint}">${r.glyph}</div>
+       <div style="text-align:center;margin-top:16px;letter-spacing:.3em;color:var(--gold2)">${RACE_NAME[S.race]}</div>`;
+  $("tag").textContent = url ? "種族預覽 ・ 實際外觀依你的設定" : "種族預覽 ・ 圖片準備中";
+}
+function cardText(){
+  return `【遊戲角色】
+ID：${S.id||"（未命名）"}
+種族：${RACE_NAME[S.race]}
+性別：${S.gender==="f"?"女":"男"}
+職業：${S.job}
+外觀：${S.hair}、${S.hairColor[0]}髮、${S.eye[0]}色眼睛、${S.build}體型${S.raceFeat!=="無"?"、"+S.raceFeat:""}${S.feat!=="無"?"、"+S.feat:""}
+時裝：${S.outfit}
+
+【玩家本人】（請自己填寫，方瑜一開始都不知道）
+性別：
+年齡：
+住在哪個城市：T市／C市／N市／K市／H市／Y市／L市
+長相：
+來落星岬的原因：`;
+}
+function render(){
+  buildRaces();
+  chips("gender",["女","男"],S.gender==="f"?"女":"男",v=>{S.gender=v==="女"?"f":"m";render()});
+  chips("jobs",JOBS,S.job,v=>{S.job=v;S.outfit=OUTFITS[v][0];render()},v=>v==="補"&&!HEALER_OK.includes(S.race));
+  $("jobNote").textContent = HEALER_OK.includes(S.race) ? "" : "補師只開放人族與天族。";
+  fillSelect("hair",HAIRS,S.hair,v=>{S.hair=v;render()});
+  const allHair = PALETTES.flatMap(p=>p.colors);
+  swatches("hairColor",allHair,S.hairColor,v=>{S.hairColor=v;render()});
+  swatches("eyeColor",EYES,S.eye,v=>{S.eye=v;render()});
+  fillSelect("build",BUILDS[S.race]||BUILDS.default,S.build,v=>{S.build=v;render()});
+  $("raceFeatLabel").textContent=RACE_FEATS[S.race].label;
+  fillSelect("raceFeat",RACE_FEATS[S.race].opts,S.raceFeat,v=>{S.raceFeat=v;render()});
+  fillSelect("feat",FEATS,S.feat,v=>{S.feat=v;render()});
+  fillSelect("outfit",OUTFITS[S.job],S.outfit,v=>{S.outfit=v;render()});
+  if(document.activeElement!==$("idInput")) $("idInput").value=S.id;
+  $("plateId").textContent=S.id||"未命名的旅人";
+  $("plateMeta").textContent=`${RACE_NAME[S.race]}・${S.gender==="f"?"女":"男"}・${S.job}`;
+  $("plateLook").textContent=`${S.hair}・${S.hairColor[0]}髮・${S.eye[0]}色眼睛・${S.outfit}`;
+  renderModel();
+  $("cardText").value=cardText();
+  if($("promptBox")&&$("promptBox").style.display==="block"){const [p,n]=novelPrompt();$("posText").value=p;$("negText").value=n;}
+}
+
+$("idInput").oninput=e=>{S.id=e.target.value.trim();$("plateId").textContent=S.id||"未命名的旅人";$("cardText").value=cardText();};
+$("idRoll").onclick=()=>{let n;do{n=pick(IDS)}while(n===S.id&&IDS.length>1);S.id=n;render();};
+$("rollAll").onclick=()=>{
+  const r1=d(6), r2=d(6), r3=d(20);
+  ["d1","d2","d3"].forEach((id,i)=>{const el=$(id);el.classList.remove("roll");void el.offsetWidth;el.classList.add("roll");el.querySelector("b").textContent=[r1,r2,r3][i];});
+  if(r1<=5){ S.race=["human","sky","giant","dwarf","demon"][r1-1]; }
+  let job=JOBS[r2-1]; if(job==="補"&&!HEALER_OK.includes(S.race)) job="法師";
+  S.job=job; S.outfit=pick(OUTFITS[job]);
+  const pal = r3<=4?PALETTES[0]:r3<=8?PALETTES[1]:r3<=12?PALETTES[2]:r3<=16?PALETTES[3]:PALETTES[4];
+  S.hairColor=pick(pal.colors); S.eye=pick(EYES); S.hair=pick(HAIRS);
+  S.build=pick(BUILDS[S.race]||BUILDS.default); S.raceFeat=pick(RACE_FEATS[S.race].opts);
+  S.feat=pick(FEATS); S.gender=Math.random()<.5?"f":"m"; S.id=pick(IDS);
+  render();
+};
+$("copy").onclick=async()=>{
+  const t=$("cardText");
+  try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand("copy"); }
+  const ok=$("ok"); ok.classList.add("show"); setTimeout(()=>ok.classList.remove("show"),1600);
+};
+
+/* ===== NovelAI 提示詞 ===== */
+const T = {
+  race:{human:"human",sky:"1.4::a pair of small feathered wings in place of the ears::, one wing on each side of the head at ear level, narrow at the base and fanning backward, long sidelocks in front of the wing bases",giant:"1.2::very tall::, broad shoulders, muscular",
+        dwarf:"1.2::dwarf::, short, stocky, thick arms, adult face",demon:"1.3::grey skin::, 1.2::horns::, demon tail"},
+  raceFeat:{"無":"","純白耳羽":"pure white wing feathers","白色耳羽、粉色羽尖":"white wing feathers with pale pink tips",
+    "灰藍耳羽":"grey-blue wing feathers","金色耳羽":"golden wing feathers","黑色耳羽":"black wing feathers",
+    "手臂上的大地符文":"glowing rune tattoos on arms","肩背的岩紋":"stone-like markings on shoulders","額上的古老印記":"ancient mark on forehead",
+    "濃密編辮鬍子":"1.2::braided beard::, thick beard","短鬍渣":"stubble","滿臉雀斑":"freckles","大鼻子、紅潤臉頰":"big nose, ruddy cheeks",
+    "彎曲的羊角、細長尾巴":"curled ram horns, thin tail","筆直的黑角、尖端尾巴":"straight black horns, spade-tipped tail",
+    "一邊斷角、蓬鬆尾巴":"one broken horn, fluffy tail","向後的長角、鱗片尾巴":"long swept-back horns, scaly tail"},
+  hair:{"長直髮":"long hair, straight hair","長捲髮":"long hair, curly hair","波浪中長髮":"medium hair, wavy hair","俐落短髮":"short hair",
+    "蓬鬆碎髮":"short hair, messy hair, fluffy hair","狼尾":"wolf cut","高馬尾":"high ponytail","低馬尾":"low ponytail",
+    "半紮髮":"half updo","側編辮":"side braid","編髮盤髮":"braided bun","寸頭":"buzz cut"},
+  hairColor:{"漆黑":"black hair","墨藍黑":"blue-black hair","銀白":"silver hair","霧灰":"grey hair","奶油金":"light blonde hair",
+    "蜂蜜金":"honey blonde hair","赤銅":"copper hair","栗棕":"chestnut brown hair","櫻粉":"pink hair","冰藍":"light blue hair",
+    "薄荷綠":"mint green hair","薰衣草紫":"lavender hair"},
+  eye:{"琥珀":"amber eyes","深棕":"dark brown eyes","灰藍":"grey-blue eyes","翡翠綠":"green eyes","紫羅蘭":"purple eyes",
+    "金":"golden eyes","緋紅":"red eyes","冰藍":"light blue eyes"},
+  build:{"纖細":"slender","勻稱":"","結實":"toned","高挑":"tall, long legs","巨大魁梧":"huge, muscular","巨大厚實":"huge, bulky",
+    "矮壯結實":"stocky, muscular","矮壯圓潤":"stocky, plump"},
+  feat:{"無":"","淚痣":"mole under eye","雀斑":"freckles","眉間細疤":"scar between eyebrows","臉頰舊疤":"scar on cheek","虎牙":"fang",
+    "酒窩":"dimples","細長眼尾":"narrow eyes","異色瞳":"heterochromia","耳骨耳環":"ear piercing"},
+  outfit:{"重型板甲":"plate armor, heavy armor","鋼鐵與皮革的守護者裝":"steel and leather armor","鑲金邊的騎士甲":"knight armor, gold trim",
+    "白金聖袍":"white and gold priest robe","星紋祭司長袍":"star-patterned priest robe","輕便的巡禮者斗篷":"pilgrim cloak",
+    "輕甲與披風":"light armor, cape","旅行劍士的皮外套":"leather coat","繡紋決鬥服":"embroidered duelist outfit",
+    "黑色貼身皮甲":"black leather armor","兜帽夜行裝":"hooded black outfit","短斗篷與護臂":"short cloak, vambraces",
+    "綠褐獵裝":"green and brown hunter outfit","羽飾獵人斗篷":"feathered cloak","輕皮甲與箭袋":"leather armor, quiver",
+    "星紋長袍":"star-patterned robe","深藍學院法袍":"dark blue mage robe","繡金符文披肩":"gold rune shawl"},
+  weapon:{"坦":"1.4::huge weapon::, 1.3::oversized war hammer::, weapon bigger than body","補":"holding holy staff","劍士":"holding sword","刺客":"holding daggers","遊俠":"holding bow","法師":"holding magic staff, magic circle"}
+};
+function novelPrompt(){
+  const f = S.gender==="f";
+  const mature = S.race==="dwarf" ? 0.9 : 0.6;
+  const parts = [
+    f?"1girl":"1boy", "solo", `${mature}::${f?"mature female":"mature male"}::`, "adult",
+    T.race[S.race], T.raceFeat[S.raceFeat], T.build[S.build],
+    `1.2::${T.hairColor[S.hairColor[0]]}::`, T.hair[S.hair], T.eye[S.eye[0]], T.feat[S.feat],
+    T.outfit[S.outfit], T.weapon[S.job],
+    "full body, standing, 1.2::looking at viewer::",
+    "1.2::detailed background::, scenery, sea cliff, sunset, ocean, wind, fantasy",
+    "high complexity, very aesthetic, masterpiece"
+  ].filter(Boolean);
+  const neg = "lowres, worst quality, low quality, bad anatomy, bad hands, extra fingers, missing fingers, deformed, blurry, jpeg artifacts, watermark, signature, text, 1.3::child::, younger, chibi, giantess"
+    + (S.race==="dwarf" ? ", 1.2::thick eyebrows::, bushy eyebrows, unibrow" : ", petite")
+    + (S.race==="sky" ? ", human ears, visible earlobes, pointed elf ears, extra ears, extra wings, wings on top of head, wing-shaped hair ornaments" : "");
+  return [parts.join(", "), neg];
+}
+$("genPrompt").onclick=()=>{
+  const [pos,neg]=novelPrompt();
+  $("posText").value=pos; $("negText").value=neg; $("promptBox").style.display="block";
+};
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.copy, t=$(id);
+  try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand("copy"); }
+  const ok=$("ok_"+id); ok.classList.add("show"); setTimeout(()=>ok.classList.remove("show"),1600);
+});
+
+/* 星空 */
+(function(){
+  const c=$("stars"), x=c.getContext("2d"); let W,H,stars=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;
+    stars=Array.from({length:Math.round(W*H/5000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.5+Math.random()}));}
+  let shoot=null;
+  function frame(t){
+    x.clearRect(0,0,W,H);
+    for(const s of stars){const a=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s));x.globalAlpha=a;x.fillStyle="#fff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill();}
+    if(!shoot&&Math.random()<.004) shoot={x:Math.random()*W*.7,y:Math.random()*H*.4,l:0};
+    if(shoot){shoot.l+=14;x.globalAlpha=Math.max(0,1-shoot.l/400);const g=x.createLinearGradient(shoot.x+shoot.l,shoot.y+shoot.l*.4,shoot.x+shoot.l-90,shoot.y+shoot.l*.4-36);
+      g.addColorStop(0,"#f3dca0");g.addColorStop(1,"transparent");x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();
+      x.moveTo(shoot.x+shoot.l,shoot.y+shoot.l*.4);x.lineTo(shoot.x+shoot.l-90,shoot.y+shoot.l*.4-36);x.stroke();if(shoot.l>400)shoot=null;}
+    x.globalAlpha=1; requestAnimationFrame(frame);
+  }
+  addEventListener("resize",size); size(); requestAnimationFrame(frame);
+})();
+
+render();
+</script>
+</body>
+</html>
