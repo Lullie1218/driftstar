@@ -561,7 +561,7 @@ async function revive(t){const live=()=>run===t;$("death").style.display="none";
  ownPick(A,GOALS,"或是自己寫一個理由",v=>{S.goal=v;save();chime();go(6)},`<button class="pick" id="noGoal">先不拜師，讓他欠著</button>`);$("noGoal").onclick=e=>{e.stopPropagation();S.goal="none";save();chime();go(6)}}
 
 /* 6 旅人證 */
-function cardText(){const r=S.raceFeat==="無"?"":"、"+S.raceFeat,f=S.feat==="無"?"":"、"+S.feat,crown=S.loot.includes("史萊姆王冠")?"、史萊姆王冠":"";
+function cardText(){const r=S.raceFeat==="無"?"":"、"+S.raceFeat,f=S.feat==="無"?"":"、"+S.feat,crown=S.loot.includes("史萊姆王冠")?"、史萊姆王crown=["史萊姆王冠","史萊姆寫的信（看不懂）"].filter(v=>S.loot.includes(v)).map(v=>"、"+v).join("")冠":"";
  return `【遊戲角色｜瓜球在遊戲裡看得到的】
 ID：${me()}
 種族：${RACES[S.race].name}
