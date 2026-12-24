@@ -12,7 +12,8 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 h1,h2,h3,p{margin:0}
 h1,h2,.serif{font-family:var(--serif);font-weight:900;line-height:1.25}
-#sky{position:fixed;inset:0;width:100%;height:100%}
+#sky,#skyBg{position:fixed;inset:0;width:100%;height:100%}
+#skyBg{background-size:cover;background-position:50% 100%;opacity:0;transition:opacity .6s}#skyBg.on{opacity:1}
 .scene{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;overflow:hidden}
 .scene.on{opacity:1;visibility:visible;transition:opacity .6s}
 /* 上方列 */
@@ -203,10 +204,10 @@ details.nai{margin-top:26px;border-top:1px solid #ffffff1c;padding-top:14px}deta
 
 #meet img.fb{object-fit:contain;object-position:70% 60%;-webkit-mask:none;mask:none;filter:drop-shadow(0 0 40px #f3a6b688)}
 </style></head><body>
-<canvas id="sky"></canvas>
+<div id="skyBg" data-bg="bg-title"></div><canvas id="sky"></canvas>
 <header id="hud"><nav id="route" aria-label="進度"></nav><button class="ghost" id="snd">音效：關</button><button class="ghost" id="skip">跳過這段</button></header>
 
-<section class="scene" id="s0" data-bg="bg-title"><div>
+<section class="scene" id="s0"><div>
  <p class="en">Driftstar</p><h1>流星旅人</h1>
  <div id="servers"></div>
  <button class="go" id="start">進入遊戲</button>
@@ -436,16 +437,16 @@ function size(){const r=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHe
 addEventListener("resize",size);size();
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let lastShoot=0;
 function drawSky(t){requestAnimationFrame(drawSky);if(![0,2,3].includes(cur)||document.hidden)return;
- const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0a1230");g.addColorStop(.62,"#1f2d63");g.addColorStop(1,cur===0?"#8a5a6a":"#2a3670");cx.fillStyle=g;cx.fillRect(0,0,W,H);
- cx.fillStyle="#fff";for(const s of stars){cx.globalAlpha=calm?.7:.3+.7*Math.abs(Math.sin(s.p+t/1100*s.s));cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
- if(cur===0){if(!calm&&t-lastShoot>1700){lastShoot=t;shoots.push({x:Math.random()*W*.75,y:Math.random()*H*.4,a:0})}
-  for(const s of shoots){s.a+=.0085;const x=s.x+s.a*W*.42,y=s.y+s.a*H*.36;s.hx=x;s.hy=y;const q=cx.createLinearGradient(x,y,x-150,y-78);q.addColorStop(0,"#fff0c8");q.addColorStop(1,"#fff0c800");cx.strokeStyle=q;cx.globalAlpha=Math.max(0,1-s.a);cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-150,y-78);cx.stroke();cx.fillStyle="#fff8e2";cx.beginPath();cx.arc(x,y,4,0,6.28);cx.fill()}cx.globalAlpha=1;shoots=shoots.filter(s=>s.a<1);
-  cx.fillStyle="#131b40";cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=24)cx.lineTo(x,H*.9+Math.sin(x/170)*16+Math.sin(x/61)*6);cx.lineTo(W,H);cx.fill()}}
+ const pic=cur===0&&ART["bg-title"];if(pic)cx.clearRect(0,0,W,H);else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0a1230");g.addColorStop(.62,"#1f2d63");g.addColorStop(1,cur===0?"#8a5a6a":"#2a3670");cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ cx.fillStyle="#fff";for(const s of stars){cx.globalAlpha=calm?.7:.3+.7*Math.abs(Math.sin(s.p+t/1100*s.s));cx.beginPath();cx.arc(s.x,pic?s.y*.34:s.y,pic?s.r*.8:s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
+ if(cur===0){if(!calm&&t-lastShoot>1700){lastShoot=t;const x=Math.random()*W;shoots.push(pic?{x,y:Math.random()*H*.16,dx:(x<W*.3?1:-1)*H*.3,dy:H*.38,a:0}:{x:x*.75,y:Math.random()*H*.4,dx:W*.42,dy:H*.36,a:0})}
+  for(const s of shoots){s.a+=.0085;const x=s.x+s.a*s.dx,y=s.y+s.a*s.dy,k=170/Math.hypot(s.dx,s.dy),ex=x-s.dx*k,ey=y-s.dy*k;s.hx=x;s.hy=y;const q=cx.createLinearGradient(x,y,ex,ey);q.addColorStop(0,"#fff0c8");q.addColorStop(1,"#fff0c800");cx.strokeStyle=q;cx.globalAlpha=Math.max(0,pic?1-s.a**3:1-s.a);cx.lineWidth=pic?4:3;cx.shadowColor="#ffd98a";cx.shadowBlur=pic?18:0;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();cx.fillStyle="#fff8e2";cx.beginPath();cx.arc(x,y,4,0,6.28);cx.fill()}cx.globalAlpha=1;cx.shadowBlur=0;shoots=shoots.filter(s=>s.a<1);
+  if(!pic){cx.fillStyle="#131b40";cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=24)cx.lineTo(x,H*.9+Math.sin(x/170)*16+Math.sin(x/61)*6);cx.lineTo(W,H);cx.fill()}}}
 requestAnimationFrame(drawSky);
 $("s0").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(shoots.some(s=>Math.hypot(s.hx-e.clientX,s.hy-e.clientY)<80)){badge("wish");sys("你的願望已送出，目前排在第 48,213 位。")}});
 
 /* 切換場景 */
-function go(n){if(n===cur)return;document.documentElement.style.setProperty("--hair",S.hairColor[1]);$("toast").classList.remove("on");run++;fix();const back=n<=S.max;cur=n;S.max=Math.max(S.max,n);save();document.querySelectorAll(".scene").forEach((s,i)=>{s.classList.toggle("on",i===n);s.inert=i!==n});
+function go(n){if(n===cur)return;document.documentElement.style.setProperty("--hair",S.hairColor[1]);$("toast").classList.remove("on");run++;fix();const back=n<=S.max;cur=n;S.max=Math.max(S.max,n);save();document.querySelectorAll(".scene").forEach((s,i)=>{s.classList.toggle("on",i===n);s.inert=i!==n});$("skyBg").classList.toggle("on",n===0);
  $("route").innerHTML=STEPS.map((s,i)=>`<button ${i>S.max||i===n?"disabled":""} class="${i===n?"now":i<=S.max?"done":""}" data-go="${i}" aria-label="${s}">${s}</button>`).join("");
  $("skip").style.display=n===6?"none":"";$("chat").style.display=n===6?"none":"";$("chat").classList.toggle("min",innerWidth<821&&n!==0);$("chatMin").textContent=$("chat").classList.contains("min")?"打開":"收起";
  document.documentElement.style.setProperty("--tint",RACES[S.race].tint);talk(n);[s0,s1,s2,s3,s4,s5,s6][n]()}
